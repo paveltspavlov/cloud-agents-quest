@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cloud-agents-quest"
+version = "0.1.0"
+description = "A D&D-style campaign for learning Google ADK, Microsoft Agent Framework (Azure) and Strands Agents (AWS)."
+requires-python = ">=3.11"
+# Framework dependencies live in each realm's requirements.txt, because the
+# three SDKs pin conflicting transitive versions. Use one virtualenv per realm.
+dependencies = []
+
+[tool.setuptools]
+packages = ["questlib", "adk_kit", "maf_kit", "strands_kit"]
+
+[tool.setuptools.package-dir]
+questlib = "shared/questlib"
+adk_kit = "realm-1-adk/adk_kit"
+maf_kit = "realm-2-azure/maf_kit"
+strands_kit = "realm-3-aws/strands_kit"

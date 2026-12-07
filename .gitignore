@@ -1,0 +1,20 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv*/
+venv/
+# tools
+.adk/
+.agentcore/
+.bedrock_agentcore/
+node_modules/
+# models
+*.gguf
+# generated eval output (commit the ones you want in your portfolio with -f)
+**/reports/*.json
