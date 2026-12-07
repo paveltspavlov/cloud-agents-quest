@@ -1,0 +1,5 @@
+# Realm I: Google ADK. Verified on 2026-12-07 with Python 3.13.
+google-adk[eval]==2.16.0   # [eval] is required by `adk eval` and AgentEvaluator
+litellm>=1.84              # ADK -> Ollama / LM Studio bridge
+pytest>=8
+pytest-asyncio>=1.0
