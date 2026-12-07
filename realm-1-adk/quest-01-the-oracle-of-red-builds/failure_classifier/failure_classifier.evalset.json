@@ -1,0 +1,127 @@
+{
+  "eval_set_id": "oracle_trial",
+  "name": "oracle_trial",
+  "description": "Quest 1: the agent must call classify_failure once with the raw error message.",
+  "eval_cases": [
+    {
+      "eval_id": "f02_timeout",
+      "conversation": [
+        {
+          "invocation_id": "inv-f02",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Classify this failure: TimeoutError: page.goto: Timeout 30000ms exceeded."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Category: timeout"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "classify_failure",
+                "args": {
+                  "error_message": "TimeoutError: page.goto: Timeout 30000ms exceeded."
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "failure_classifier",
+        "user_id": "test_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "f01_assertion",
+      "conversation": [
+        {
+          "invocation_id": "inv-f01",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Classify this failure: AssertionError: expected 42.00 but got 41.99"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Category: assertion"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "classify_failure",
+                "args": {
+                  "error_message": "AssertionError: expected 42.00 but got 41.99"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "failure_classifier",
+        "user_id": "test_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "f03_locator",
+      "conversation": [
+        {
+          "invocation_id": "inv-f03",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Classify this failure: Error: locator.click: Element not found: getByRole('button', { name: 'Add to cart' })"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Category: locator"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "classify_failure",
+                "args": {
+                  "error_message": "Error: locator.click: Element not found: getByRole('button', { name: 'Add to cart' })"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "failure_classifier",
+        "user_id": "test_user",
+        "state": {}
+      }
+    }
+  ]
+}
