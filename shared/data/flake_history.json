@@ -1,0 +1,12 @@
+{
+  "_comment": "Last 20 CI runs per test. 1 = passed, 0 = failed. Invented data for the campaign.",
+  "test_checkout_total": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+  "test_login_page_loads": [1,0,1,1,0,1,1,1,0,1,1,0,1,1,1,0,1,1,0,0],
+  "test_add_to_cart_button": [1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0],
+  "test_api_orders_list": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+  "test_dashboard_widgets": [0,1,1,0,1,0,1,1,0,1,1,1,0,1,1,0,1,0,1,0],
+  "test_payment_webhook": [1,1,0,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0],
+  "test_search_results_count": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  "test_chat_widget_connects": [1,1,1,0,1,1,1,1,1,1,0,1,1,1,1,1,1,0,1,0],
+  "test_notifications_badge": [1,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,1,0]
+}

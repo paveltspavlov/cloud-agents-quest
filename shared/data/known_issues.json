@@ -1,0 +1,10 @@
+{
+  "_comment": "The team's known-issues board. Invented data for the campaign.",
+  "issues": [
+    {"id": "KI-101", "pattern": "page.goto: Timeout", "category": "timeout", "summary": "Staging login page cold-starts after deploys; first goto can exceed 30s.", "workaround": "Warm up with a health check before the suite."},
+    {"id": "KI-102", "pattern": "S3_BUCKET", "category": "environment", "summary": "New runners lack the S3_BUCKET variable.", "workaround": "Add S3_BUCKET to the runner group secrets."},
+    {"id": "KI-103", "pattern": "strict mode violation", "category": "locator", "summary": "Cookie banner renders twice on EU locales.", "workaround": "Scope the locator to the banner container."},
+    {"id": "KI-104", "pattern": "api.staging.local", "category": "network", "summary": "Staging API is restarted nightly 02:00-02:10 UTC.", "workaround": "Do not schedule API suites in that window."},
+    {"id": "KI-105", "pattern": "No space left on device", "category": "environment", "summary": "Docker layer cache fills runner disks.", "workaround": "Prune images in the pre-job hook."}
+  ]
+}

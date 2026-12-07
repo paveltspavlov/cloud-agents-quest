@@ -1,0 +1,12 @@
+{"id": "H01", "test_name": "test_cart_badge_count", "error_message": "Expected: 3\nReceived: 2", "category": "assertion"}
+{"id": "H02", "test_name": "test_sso_login", "error_message": "getaddrinfo ENOTFOUND sso.staging.internal", "category": "network"}
+{"id": "H03", "test_name": "test_upload_large_file", "error_message": "Navigation failed because page crashed!", "category": "unknown"}
+{"id": "H04", "test_name": "test_settings_save", "error_message": "waiting for getByTestId('save-btn') - locator resolved to hidden <button>", "category": "locator"}
+{"id": "H05", "test_name": "test_nightly_report", "error_message": "Error: Missing required config DATABASE_URL", "category": "environment"}
+{"id": "H06", "test_name": "test_graphql_products", "error_message": "Request failed with status code 502 (Bad Gateway)", "category": "network"}
+{"id": "H07", "test_name": "test_video_player", "error_message": "page.waitForFunction: Timeout 10000ms exceeded.", "category": "timeout"}
+{"id": "H08", "test_name": "test_discount_code", "error_message": "Error: expect(received).toBe(expected) // Object.is equality\nExpected: \"SAVE10\"\nReceived: \"save10\"", "category": "assertion"}
+{"id": "H09", "test_name": "test_pdf_render", "error_message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium-1105/chrome-linux/chrome", "category": "environment"}
+{"id": "H10", "test_name": "test_search_autocomplete", "error_message": "frame.click: Target closed. Most likely the page has been closed.", "category": "unknown"}
+{"id": "H11", "test_name": "test_billing_api", "error_message": "SSL: CERTIFICATE_VERIFY_FAILED certificate verify failed: unable to get local issuer certificate", "category": "network"}
+{"id": "H12", "test_name": "test_tooltip_hover", "error_message": "Error: Element is outside of the viewport", "category": "locator"}
