@@ -1,0 +1,8 @@
+# Realm II: Microsoft Agent Framework (Azure). Verified on 2026-12-07 with Python 3.13.
+agent-framework-core==1.26.0
+agent-framework-openai==1.18.2          # OpenAI-compatible client -> Ollama / LM Studio
+agent-framework-orchestrations==1.4.2   # SequentialBuilder, HandoffBuilder, ...
+agent-framework-foundry==1.16.2         # FoundryChatClient (Boss, cloud arena)
+azure-identity>=1.20
+pytest>=8
+pytest-asyncio>=1.0
