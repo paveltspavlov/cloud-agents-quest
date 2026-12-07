@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="nightly-e2e" tests="6" failures="2" errors="1" skipped="1" time="182.4">
+  <testsuite name="checkout.spec.ts" tests="3" failures="1" errors="0" skipped="0" time="61.2">
+    <testcase classname="checkout.spec.ts" name="test_checkout_total" time="12.1">
+      <failure message="AssertionError: expected 42.00 but got 41.99" type="AssertionError">at checkout.spec.ts:41</failure>
+    </testcase>
+    <testcase classname="checkout.spec.ts" name="test_apply_coupon" time="20.4"/>
+    <testcase classname="checkout.spec.ts" name="test_guest_checkout" time="28.7"/>
+  </testsuite>
+  <testsuite name="auth.spec.ts" tests="3" failures="1" errors="1" skipped="1" time="121.2">
+    <testcase classname="auth.spec.ts" name="test_login_page_loads" time="30.0">
+      <failure message="TimeoutError: page.goto: Timeout 30000ms exceeded." type="TimeoutError"/>
+    </testcase>
+    <testcase classname="auth.spec.ts" name="test_profile_avatar_upload" time="0.4">
+      <error message="KeyError: 'S3_BUCKET' environment variable is not set" type="KeyError"/>
+    </testcase>
+    <testcase classname="auth.spec.ts" name="test_sso_login" time="0.0">
+      <skipped message="SSO sandbox down"/>
+    </testcase>
+  </testsuite>
+</testsuites>
