@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1c1710">
+  <meta name="description" content="Cloud Quest is an unofficial, offline-friendly learning app for general cloud and AI theory, Microsoft AZ-900 and AI-901, and building agents with Google ADK, AWS, and Azure.">
+  <title>Cloud Quest — Cloud and AI fundamentals</title>
+  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#/" aria-label="Cloud Quest home">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="33" rx="8" fill="#fffaf1" stroke="#7a5610" stroke-width="1.5"/>
+        <path d="M8 23c4-8 16-8 20 0" fill="none" stroke="#1e5f86" stroke-width="2"/>
+        <circle cx="18" cy="15" r="4" fill="#7a5610"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-title">Cloud Quest</span>
+        <span class="brand-sub">Learn · verify · remember</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a data-nav href="#/map" class="nav-label">Map</a>
+      <a data-nav href="#/codex" class="nav-label">Codex</a>
+      <a data-nav href="#/journal" class="nav-label">Journal</a>
+      <a data-nav href="#/about" class="nav-label">About</a>
+      <span class="xp-pill" id="xp-pill" aria-live="polite"><span>Apprentice</span><small> · 0 XP</small></span>
+      <button type="button" class="icon-btn theme-btn" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Dark theme">
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8.5 8.5 0 1 1 8.5 4 7 7 0 0 0 20 15.5z"/></svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="visually-hidden">Theme</span>
+      </button>
+    </nav>
+  </header>
+  <div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+  <main id="app"></main>
+  <footer class="site-footer">
+    <div class="wrap">
+      Unofficial study aid — not affiliated with Microsoft, Google, or AWS. Progress is stored only in this browser.
+      <a href="#/about">About and disclaimer</a>.
+      <a href="https://github.com/paveltspavlov/cloud-agents-quest" target="_blank" rel="noopener noreferrer">Hands-on Python quests on GitHub</a>.
+    </div>
+  </footer>
+  <script src="./js/meta.js"></script>
+  <script src="./js/encounters-cloud.js"></script>
+  <script src="./js/encounters-ai.js"></script>
+  <script src="./js/encounters-az900.js"></script>
+  <script src="./js/encounters-ai901.js"></script>
+  <script src="./js/encounters-adk.js"></script>
+  <script src="./js/encounters-awsagents.js"></script>
+  <script src="./js/encounters-azagents.js"></script>
+  <script src="./js/concepts.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
