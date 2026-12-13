@@ -1,5 +1,36 @@
 # ⚔️ Cloud Agents Quest
 
+This repository now holds **two halves of one project**, merged from the former `cloud-quest` repository:
+
+| Half | Where | What it is |
+|---|---|---|
+| **Hands-on campaign** | [`realm-1-adk`](realm-1-adk/), [`realm-2-azure`](realm-2-azure/), [`realm-3-aws`](realm-3-aws/), [`shared`](shared/) | Python quests: build AI test-triage agents with Google ADK, Microsoft Agent Framework and AWS Strands, each with evals and a Bestiary. |
+| **Study app** (formerly *Cloud Quest*) | [`docs/`](docs/) | A static, offline-friendly D&D-style study site for cloud theory, AI theory, AZ-900, AI-901 and exam prep for the three agent certifications. Original practice material, not an exam dump. |
+
+The two halves line up. Each hands-on realm has a study-app realm that covers its exam:
+
+| Hands-on realm (code) | Study-app realm (`docs/`) | Certification |
+|---|---|---|
+| [Realm I: ADK](realm-1-adk/) | The Gemini Spire (35 encounters) | Google Cloud Professional Agentic Architect |
+| [Realm II: Azure / Agent Framework](realm-2-azure/) | The Agent Forge (34 encounters) | Microsoft AI-103 |
+| [Realm III: AWS / Strands](realm-3-aws/) | The Bedrock Bastion (35 encounters) | AWS AIP-C01 |
+
+The study app also has the four fundamentals realms (Cloud Commons, Arcane Grove, the AZ-900 *Azure Citadel*, the AI-901 *Foundry of Minds*). Note that the study app's "Azure Citadel" realm is the AZ-900 one; the hands-on **Realm II: The Azure Citadel** below is a different thing.
+
+### Study app: run or publish
+
+```bash
+cd docs && python3 -m http.server 8080     # then open http://127.0.0.1:8080/
+```
+
+- **GitHub Pages:** *Settings → Pages → Deploy from a branch → `main` → `/docs`*. The site is then at `https://paveltspavlov.github.io/cloud-agents-quest/`. All paths are relative, so the subpath works.
+- If Pages is set to `main` / `(root)` instead, the small [`index.html`](index.html) at the root is a landing page that links to the app in `docs/` and to the hands-on realms.
+- Details, content notes, disclaimer and the question build script: [`docs/README.md`](docs/README.md).
+
+---
+
+## Hands-on campaign
+
 *A three-realm campaign for a QA engineer who wants to build AI agents, and
 prove they work.*
 
