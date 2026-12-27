@@ -16,6 +16,33 @@
   function encounters(id) { return (window.CloudQuestData.encounters[id] || []); }
   function encounterById(rid, id) { return encounters(rid).find((e) => e.id === id); }
   function concepts(rid) { const c = window.CloudQuestData.concepts || {}; return rid ? c[rid] || null : c; }
+  function lessonPack(rid) { const all = window.CloudQuestData.lessons || {}; return rid ? all[rid] || null : all; }
+  function lessonsOf(rid) { const p = lessonPack(rid); return (p && p.lessons) || []; }
+  function lessonById(rid, id) { return lessonsOf(rid).find((l) => l.id === id) || null; }
+  function lessonKey(rid, id) { return rid + "/" + id; }
+  function lessonRead(rid, id) { return !!(save.lessons && save.lessons[lessonKey(rid, id)] && save.lessons[lessonKey(rid, id)].read); }
+  function lessonForEncounter(rid, enc) {
+    const list = lessonsOf(rid);
+    const skill = enc.skill || "";
+    return list.find((l) => (l.encounterIds || []).indexOf(enc.id) >= 0)
+      || list.find((l) => (l.skills || []).indexOf(skill) >= 0)
+      || null;
+  }
+  function objectiveProgress(rid, lesson) {
+    const ids = lesson.encounterIds || [];
+    let attempted = 0, correct = 0;
+    ids.forEach((id) => {
+      const p = progressFor(id);
+      if (p && p.attempts > 0) attempted += 1;
+      if (p && p.correct) correct += 1;
+    });
+    return {
+      read: lessonRead(rid, lesson.id),
+      practised: attempted > 0,
+      attempted, correct, total: ids.length,
+      score: ids.length ? Math.round((correct / ids.length) * 100) : 0,
+    };
+  }
   function sectionsOf(rid) { const r = realmById(rid); return (r && r.sections) || []; }
   function classById(id) { return meta().classes.find((c) => c.id === id); }
 
@@ -87,6 +114,8 @@
     if (parts[0] === "journal") return { name: "journal" };
     if (parts[0] === "about") return { name: "about" };
     if (parts[0] === "codex") return { name: "codex", realmId: parts[1] || null, sectionId: parts[2] || null };
+    if (parts[0] === "learn" && parts[1] === "search") return { name: "learn-search", query: decodeURIComponent(parts.slice(2).join("/") || "") };
+    if (parts[0] === "learn") return { name: "learn", realmId: parts[1] || null, lessonId: parts[2] || null };
     if (parts[0] === "realm" && parts[1]) return { name: "realm", realmId: parts[1] };
     if (parts[0] === "quest" && parts[1] && parts[2]) return { name: "quest", realmId: parts[1], encounterId: parts[2] };
     return { name: "home" };
@@ -128,7 +157,7 @@
     const path = location.hash || "#/";
     $$(".site-nav a[data-nav]").forEach((a) => {
       const href = a.getAttribute("href");
-      const on = href === path || (href === "#/map" && path.startsWith("#/realm")) || (href === "#/map" && path.startsWith("#/quest")) || (href === "#/codex" && path.startsWith("#/codex"));
+      const on = href === path || (href === "#/map" && path.startsWith("#/realm")) || (href === "#/map" && path.startsWith("#/quest")) || (href === "#/codex" && path.startsWith("#/codex")) || (href === "#/learn" && path.startsWith("#/learn"));
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
@@ -201,7 +230,8 @@
       );
     } else {
       actions.append(
-        el("a", { class: "btn-primary", href: "#/map", text: "Open the map" }),
+        el("a", { class: "btn-primary", href: "#/learn", text: "Start with the lessons" }),
+        el("a", { class: "btn-secondary", href: "#/map", text: "Open the map" }),
         el("a", { class: "btn-secondary", href: "#/journal", text: "Party journal" })
       );
     }
@@ -221,9 +251,9 @@
       el("section", { "aria-labelledby": "how-title" },
         el("h2", { id: "how-title", text: "How it works" }),
         el("ul", {},
-          el("li", { text: "Each realm is a region on the map, with a short series of encounters." }),
-          el("li", { text: "Encounters are mixed: multiple choice, true or false, scenarios, matching, and ranking." }),
-          el("li", { text: "After you answer, you get a short explanation and a link to the official documentation (Microsoft Learn, Google, or AWS)." }),
+          el("li", { text: "Start with Learn: each realm has detailed lessons organised by the official outline, with domain weights where the exam publishes them." }),
+          el("li", { text: "Then practise: encounters are mixed multiple choice, true or false, scenarios, matching, and ranking." }),
+          el("li", { text: "After you answer, you get an explanation, a link back to the lesson, and a link to the official documentation." }),
           el("li", { text: "XP, levels, and realm badges are tracked in this browser only. You can resume later on the same device." })
         )
       ),
@@ -394,8 +424,9 @@
     );
     const next = firstOpenInRealm(rid);
     const actions = el("div", { class: "actions" });
-    if (next) actions.append(el("a", { class: "btn-primary", href: "#/quest/" + rid + "/" + next.id, text: st.attempted ? "Continue this realm" : "Begin this realm" }));
-    if (concepts(rid)) actions.append(el("a", { class: "btn-secondary", href: "#/codex/" + rid, text: "Study notes" }));
+    if (lessonPack(rid)) actions.append(el("a", { class: "btn-primary", href: "#/learn/" + rid, text: "Read the lessons" }));
+    if (next) actions.append(el("a", { class: lessonPack(rid) ? "btn-secondary" : "btn-primary", href: "#/quest/" + rid + "/" + next.id, text: st.attempted ? "Continue practice" : "Begin practice" }));
+    if (concepts(rid)) actions.append(el("a", { class: "btn-secondary", href: "#/codex/" + rid, text: "Short notes" }));
     if (r.guide) actions.append(el("a", { class: "btn-secondary", href: r.guide, target: "_blank", rel: "noopener noreferrer", text: r.guideLabel || "Official study guide" }));
     if (r.path) actions.append(el("a", { class: "btn-secondary", href: r.path, target: "_blank", rel: "noopener noreferrer", text: "Certification page" }));
     wrap.append(actions);
@@ -416,7 +447,8 @@
         el("div", { class: "section-head" },
           el("h2", { id: "sec-" + s.id, text: s.name }),
           el("p", { class: "muted tiny", text: (s.weight ? "Exam weight " + s.weight + " · " : "") + items.length + " encounters · " + done + " correct" }),
-          concepts(rid) ? el("a", { class: "tiny", href: "#/codex/" + rid + "/" + s.id, text: "Read the notes for this section" }) : null
+          lessonPack(rid) ? el("a", { class: "tiny", href: "#/learn/" + rid, text: "Read the lessons for this realm" }) : null,
+          concepts(rid) ? el("a", { class: "tiny", href: "#/codex/" + rid + "/" + s.id, text: "Short notes for this section" }) : null
         ),
         encounterList(rid, items, offset)
       );
@@ -607,7 +639,10 @@
     const resultHost = el("div", { id: "result-host" });
     card.append(resultHost);
     wrap.append(card);
-    if (e.section && concepts(rid)) {
+    const lesson = lessonForEncounter(rid, e);
+    if (lesson) {
+      wrap.append(el("p", { class: "tiny codex-hint" }, "Read the lesson: ", el("a", { href: "#/learn/" + rid + "/" + lesson.id, text: lesson.title })));
+    } else if (e.section && concepts(rid)) {
       wrap.append(el("p", { class: "tiny codex-hint" }, "Study notes: ", el("a", { href: "#/codex/" + rid + "/" + e.section, text: sectionName(rid, e.section) })));
     }
 
@@ -1139,6 +1174,10 @@
       el("p", { text: e.explanation })
     );
     if (!result.correct) box.append(el("p", { class: "tiny", text: "You can try this encounter again, or go on and come back later." }));
+    const lesson = lessonForEncounter(r.id, e);
+    if (lesson) {
+      box.append(el("p", { class: "tiny" }, el("a", { href: "#/learn/" + r.id + "/" + lesson.id, text: "Read the lesson: " + lesson.title })));
+    }
     if (e.learn && e.learn.url) {
       box.append(el("a", { class: "learn-link", href: e.learn.url, target: "_blank", rel: "noopener noreferrer", text: sourceName(e.learn.url) + ": " + e.learn.title }));
     }
@@ -1271,6 +1310,283 @@
     if (live) live.textContent = msg;
   }
 
+  function markLessonRead(rid, id) {
+    if (!save.lessons) save.lessons = {};
+    const key = lessonKey(rid, id);
+    if (!save.lessons[key] || !save.lessons[key].read) {
+      save.lessons[key] = { read: true, at: new Date().toISOString() };
+      persist();
+    }
+  }
+
+  function lessonDiagram(kind) {
+    const fig = el("figure", { class: "lesson-diagram" });
+    const svg = svgNs("svg", { viewBox: "0 0 640 220", role: "img" });
+    function box(x, y, w, h, label, fill) {
+      svg.append(svgNs("rect", { x, y, width: w, height: h, rx: "10", fill: fill || "#f4e7c3", stroke: "#7a5610", "stroke-width": "1.5" }));
+      svg.append(svgNs("text", { x: x + w / 2, y: y + h / 2 + 5, "text-anchor": "middle", fill: "#1c1710", "font-size": "13", "font-family": "Atkinson Hyperlegible, sans-serif" }, document.createTextNode(label)));
+    }
+    function arrow(x1, y1, x2, y2) {
+      svg.append(svgNs("line", { x1, y1, x2, y2, stroke: "#7a5610", "stroke-width": "2" }));
+    }
+    if (kind === "shared-responsibility") {
+      svg.setAttribute("aria-label", "Shared responsibility: provider owns the physical plant; customer always owns data, devices, and accounts.");
+      box(20, 30, 180, 50, "Physical plant", "#d7e6ef");
+      box(230, 30, 180, 50, "OS / platform", "#f0dfb8");
+      box(440, 30, 180, 50, "Data and access", "#dce8d4");
+      svg.append(svgNs("text", { x: "20", y: "120", fill: "currentColor", "font-size": "14" }, document.createTextNode("Provider always: datacenter, physical network, hosts")));
+      svg.append(svgNs("text", { x: "20", y: "148", fill: "currentColor", "font-size": "14" }, document.createTextNode("You always: data, devices, accounts and identities")));
+      svg.append(svgNs("text", { x: "20", y: "176", fill: "currentColor", "font-size": "14" }, document.createTextNode("The middle moves from you to the provider: IaaS → PaaS → SaaS")));
+    } else if (kind === "azure-hierarchy") {
+      svg.setAttribute("aria-label", "Azure hierarchy: management group, subscription, resource group, resource.");
+      box(220, 16, 200, 36, "Management group");
+      box(220, 68, 200, 36, "Subscription");
+      box(220, 120, 200, 36, "Resource group");
+      box(220, 172, 200, 36, "Resource");
+      arrow(320, 52, 320, 68); arrow(320, 104, 320, 120); arrow(320, 156, 320, 172);
+    } else if (kind === "rag-pipeline") {
+      svg.setAttribute("aria-label", "RAG pipeline: prepare, retrieve, generate.");
+      box(16, 80, 130, 50, "Documents");
+      box(176, 80, 130, 50, "Index / vectors");
+      box(336, 80, 130, 50, "Retrieve chunks");
+      box(496, 80, 128, 50, "Generate + cite");
+      arrow(146, 105, 176, 105); arrow(306, 105, 336, 105); arrow(466, 105, 496, 105);
+    } else if (kind === "agent-loop") {
+      svg.setAttribute("aria-label", "Agent tool-calling loop: model, tool, result, answer or stop.");
+      box(40, 80, 120, 50, "Model");
+      box(200, 80, 120, 50, "Call tool?");
+      box(360, 80, 120, 50, "Tool result");
+      box(520, 80, 100, 50, "Answer");
+      arrow(160, 105, 200, 105); arrow(320, 105, 360, 105); arrow(480, 105, 520, 105);
+      svg.append(svgNs("text", { x: "200", y: "160", fill: "currentColor", "font-size": "13" }, document.createTextNode("Loop until the goal is met or a stop condition fires")));
+    } else {
+      return null;
+    }
+    fig.append(svg);
+    return fig;
+  }
+
+  function learnSearchForm(query) {
+    const form = el("form", { class: "learn-search", role: "search" });
+    const input = el("input", { type: "search", name: "q", value: query || "", placeholder: "Search lessons", "aria-label": "Search lessons" });
+    const btn = el("button", { class: "btn-secondary", type: "submit", text: "Search" });
+    form.append(input, btn);
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const q = (input.value || "").trim();
+      go(q ? "#/learn/search/" + encodeURIComponent(q) : "#/learn");
+    });
+    return form;
+  }
+
+  function renderLearn(rid, lessonId) {
+    if (!rid) return renderLearnHome();
+    const pack = lessonPack(rid);
+    const r = realmById(rid);
+    if (!pack || !r) return notFound();
+    if (lessonId) return renderLesson(r, pack, lessonId);
+    return renderLearnToc(r, pack);
+  }
+
+  function renderLearnHome() {
+    const wrap = el("div", { class: "wrap learn" });
+    wrap.append(
+      el("p", { class: "kicker", text: "Learn" }),
+      el("h1", { text: "Lessons for every realm" }),
+      el("p", { class: "lede", text: "Detailed, original explanations organised by the official outline. Read a lesson, then practise the matching encounters. Progress stays in this browser." }),
+      learnSearchForm("")
+    );
+    const grid = el("div", { class: "codex-grid" });
+    realms().forEach((r) => {
+      const pack = lessonPack(r.id);
+      if (!pack) return;
+      const read = lessonsOf(r.id).filter((l) => lessonRead(r.id, l.id)).length;
+      grid.append(el("a", { class: "codex-card accent-" + r.accent, href: "#/learn/" + r.id },
+        el("p", { class: "kicker", text: r.exam || "Open theory" }),
+        el("h2", { text: r.name }),
+        el("p", { class: "muted", text: pack.outline.skillsAsOf }),
+        el("p", { class: "tiny", text: pack.outline.objectives.length + " objectives · " + read + " lessons read" })
+      ));
+    });
+    wrap.append(grid);
+    return wrap;
+  }
+
+  function renderLearnToc(r, pack) {
+    const wrap = el("div", { class: "wrap learn" });
+    wrap.append(
+      el("nav", { class: "crumb", "aria-label": "Breadcrumb" },
+        el("a", { href: "#/learn", text: "Learn" }), document.createTextNode(" / "), el("span", { text: r.short })),
+      el("p", { class: "kicker", text: (r.exam ? r.exam + " · " : "") + pack.outline.skillsAsOf }),
+      el("h1", { text: pack.outline.name }),
+      el("p", { class: "lede", text: pack.outline.note || "" }),
+      el("p", { class: "tiny" }, "Official outline: ", el("a", { href: pack.outline.guide, target: "_blank", rel: "noopener noreferrer", text: pack.outline.guideLabel || "Study guide" })),
+      learnSearchForm("")
+    );
+    pack.outline.domains.forEach((d) => {
+      const lessons = lessonsOf(r.id).filter((l) => l.domainId === d.id && !l.background);
+      const block = el("section", { class: "learn-domain" });
+      block.append(el("h2", { text: d.name + (d.weight ? " · " + d.weight : "") }));
+      const ol = el("ol", { class: "learn-toc" });
+      lessons.forEach((les) => {
+        const st = objectiveProgress(r.id, les);
+        const flags = (st.read ? "Read" : "Unread") + " · " + (st.practised ? "Practised" : "Not practised") + (st.total ? " · " + st.correct + "/" + st.total + " correct" : "");
+        ol.append(el("li", {},
+          el("a", { href: "#/learn/" + r.id + "/" + les.id, text: les.title }),
+          el("span", { class: "muted tiny", text: " — " + les.objective }),
+          el("div", { class: "tiny muted", text: flags })
+        ));
+      });
+      block.append(ol);
+      wrap.append(block);
+    });
+    const extra = lessonsOf(r.id).filter((l) => l.background);
+    if (extra.length) {
+      const block = el("section", { class: "learn-domain" });
+      block.append(el("h2", { text: "Background topics from the learning path" }));
+      const ol = el("ol", { class: "learn-toc" });
+      extra.forEach((les) => {
+        ol.append(el("li", {}, el("a", { href: "#/learn/" + r.id + "/" + les.id, text: les.title })));
+      });
+      block.append(ol);
+      wrap.append(block);
+    }
+    wrap.append(el("div", { class: "actions" },
+      el("a", { class: "btn-primary", href: "#/realm/" + r.id, text: "Practise " + r.short }),
+      el("a", { class: "btn-secondary", href: "#/learn", text: "All realms" })
+    ));
+    return wrap;
+  }
+
+  function renderLesson(r, pack, lessonId) {
+    const les = lessonById(r.id, lessonId);
+    if (!les) return notFound();
+    markLessonRead(r.id, les.id);
+    const st = objectiveProgress(r.id, les);
+    const wrap = el("article", { class: "wrap learn lesson-page" });
+    wrap.append(
+      el("nav", { class: "crumb", "aria-label": "Breadcrumb" },
+        el("a", { href: "#/learn", text: "Learn" }), document.createTextNode(" / "),
+        el("a", { href: "#/learn/" + r.id, text: r.short }), document.createTextNode(" / "),
+        el("span", { text: les.title })),
+      el("p", { class: "kicker", text: (r.exam ? r.exam + " · " : "") + (les.background ? "Background topic" : les.objective) }),
+      el("h1", { text: les.title }),
+      el("p", { class: "muted tiny", text: (st.read ? "Read" : "Unread") + " · " + (st.practised ? "Practised" : "Not practised") + (st.total ? " · score " + st.correct + "/" + st.total : "") })
+    );
+    const toc = el("nav", { class: "lesson-side", "aria-label": "On this page" });
+    toc.append(el("p", { class: "kicker", text: "On this page" }));
+    [["explain", "Explanation"], ["why", "Why it matters"], ["terms", "Key terms"], ["relate", "How the pieces relate"], ["example", "Scenario"], ["compare", "Comparison"], ["traps", "Learning points"], ["remember", "Remember this"], ["sources", "Official sources"]].forEach(([id, label]) => {
+      if (id === "compare" && !les.compare) return;
+      toc.append(el("a", { href: "#/learn/" + r.id + "/" + les.id, text: label, onclick: null }));
+      const a = toc.lastChild;
+      a.addEventListener("click", (ev) => { ev.preventDefault(); const n = document.getElementById(id); if (n) n.scrollIntoView({ behavior: "smooth" }); });
+    });
+    const body = el("div", { class: "lesson-body" });
+    const explain = el("section", { id: "explain" });
+    explain.append(el("h2", { text: "Explanation" }));
+    (les.explain || []).forEach((p) => explain.append(el("p", { text: p })));
+    if (les.diagram) {
+      const d = lessonDiagram(les.diagram);
+      if (d) explain.append(d);
+    }
+    body.append(explain);
+    body.append(el("section", { id: "why" }, el("h2", { text: "Why it matters" }), el("p", { text: les.why })));
+    const terms = el("section", { id: "terms" });
+    terms.append(el("h2", { text: "Key terms" }));
+    const dl = el("dl", { class: "lesson-terms" });
+    (les.terms || []).forEach((t) => { dl.append(el("dt", { text: t.term }), el("dd", { text: t.meaning })); });
+    terms.append(dl);
+    body.append(terms);
+    const relate = el("section", { id: "relate" });
+    relate.append(el("h2", { text: "How the pieces relate" }));
+    const rul = el("ul");
+    (les.relate || []).forEach((p) => rul.append(el("li", { text: p })));
+    relate.append(rul);
+    body.append(relate);
+    body.append(el("section", { id: "example" }, el("h2", { text: les.example.title || "Scenario" }), el("p", { text: les.example.body })));
+    if (les.compare) {
+      const sec = el("section", { id: "compare" });
+      sec.append(el("h2", { text: les.compare.caption || "Comparison" }));
+      const table = el("table", { class: "lesson-table" });
+      const thead = el("thead");
+      const hr = el("tr");
+      (les.compare.headers || []).forEach((h) => hr.append(el("th", { text: h })));
+      thead.append(hr);
+      const tb = el("tbody");
+      (les.compare.rows || []).forEach((row) => {
+        const tr = el("tr");
+        row.forEach((c) => tr.append(el("td", { text: c })));
+        tb.append(tr);
+      });
+      table.append(thead, tb);
+      sec.append(table);
+      body.append(sec);
+    }
+    const traps = el("section", { id: "traps" });
+    traps.append(el("h2", { text: "Learning points and exam traps" }));
+    const tul = el("ul");
+    (les.traps || []).forEach((p) => tul.append(el("li", { text: p })));
+    traps.append(tul);
+    body.append(traps);
+    const rem = el("section", { id: "remember", class: "notice" });
+    rem.append(el("h2", { text: "Remember this" }));
+    const remul = el("ul");
+    (les.remember || []).forEach((p) => remul.append(el("li", { text: p })));
+    rem.append(remul);
+    body.append(rem);
+    const src = el("section", { id: "sources" });
+    src.append(el("h2", { text: "Official sources" }));
+    const sul = el("ul");
+    (les.sources || []).forEach((s) => sul.append(el("li", {}, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", text: s.title }))));
+    src.append(sul);
+    body.append(src);
+    const layout = el("div", { class: "lesson-layout" });
+    layout.append(toc, body);
+    wrap.append(layout);
+    const actions = el("div", { class: "actions" });
+    const firstQ = (les.encounterIds || [])[0];
+    if (firstQ) actions.append(el("a", { class: "btn-primary", href: "#/quest/" + r.id + "/" + firstQ, text: "Practise this objective" }));
+    else actions.append(el("a", { class: "btn-primary", href: "#/realm/" + r.id, text: "Practise this realm" }));
+    const ids = lessonsOf(r.id).map((l) => l.id);
+    const k = ids.indexOf(les.id);
+    if (k > 0) actions.append(el("a", { class: "btn-secondary", href: "#/learn/" + r.id + "/" + ids[k - 1], text: "Previous lesson" }));
+    if (k < ids.length - 1) actions.append(el("a", { class: "btn-secondary", href: "#/learn/" + r.id + "/" + ids[k + 1], text: "Next lesson" }));
+    actions.append(el("button", { class: "btn-ghost", type: "button", text: "Print this lesson", onclick: () => window.print() }));
+    wrap.append(actions);
+    return wrap;
+  }
+
+  function renderLearnSearch(query) {
+    const wrap = el("div", { class: "wrap learn" });
+    wrap.append(
+      el("p", { class: "kicker", text: "Learn" }),
+      el("h1", { text: "Search lessons" }),
+      learnSearchForm(query || "")
+    );
+    const q = (query || "").trim().toLowerCase();
+    if (!q) {
+      wrap.append(el("p", { class: "muted", text: "Type a term such as shared responsibility, RAG, or Entra ID." }));
+      return wrap;
+    }
+    const hits = [];
+    realms().forEach((r) => {
+      lessonsOf(r.id).forEach((les) => {
+        const blob = [les.title, les.objective, les.why, (les.explain || []).join(" "), (les.terms || []).map((t) => t.term + " " + t.meaning).join(" "), (les.remember || []).join(" ")].join(" ").toLowerCase();
+        if (blob.indexOf(q) >= 0) hits.push({ r, les });
+      });
+    });
+    wrap.append(el("p", { class: "muted", text: hits.length + " lesson" + (hits.length === 1 ? "" : "s") + " match “" + query + "”." }));
+    const ol = el("ol", { class: "learn-toc" });
+    hits.forEach(({ r, les }) => {
+      ol.append(el("li", {},
+        el("a", { href: "#/learn/" + r.id + "/" + les.id, text: les.title }),
+        el("span", { class: "muted tiny", text: " · " + r.short + " · " + les.objective })
+      ));
+    });
+    wrap.append(ol);
+    return wrap;
+  }
+
   function render() {
     applyTheme();
     updateChrome();
@@ -1294,6 +1610,8 @@
     else if (route.name === "realm") view = renderRealm(route.realmId);
     else if (route.name === "quest") view = renderQuest(route.realmId, route.encounterId);
     else if (route.name === "codex") view = renderCodex(route.realmId, route.sectionId);
+    else if (route.name === "learn") view = renderLearn(route.realmId, route.lessonId);
+    else if (route.name === "learn-search") view = renderLearnSearch(route.query);
     else view = renderHome();
     app.innerHTML = "";
     app.append(view);

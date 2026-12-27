@@ -361,6 +361,8 @@ def main():
     print("wrote meta.js")
     print("COUNTS", counts, "TOTAL", sum(counts.values()))
     print("SECTIONS", section_counts)
+    from build_lessons import build as build_lessons
+    build_lessons()
 
 
 if __name__ == "__main__":

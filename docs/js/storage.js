@@ -15,6 +15,7 @@
       journal: [],
       realmBonus: {},
       onboarded: false,
+      lessons: {},
     };
   };
 
@@ -28,6 +29,7 @@
         last: data.last || { realmId: null, encounterId: null },
         journal: data.journal || [],
         realmBonus: data.realmBonus || {},
+        lessons: data.lessons || {},
       });
     } catch (err) {
       console.warn("Cloud Quest could not read saved progress.", err);
