@@ -63,6 +63,8 @@ Encounter IDs were kept wherever a skill was rewritten, so saved progress still 
 - **Answer-cue clean-up:** 28 older Cloud Commons and Arcane Grove items whose correct option was much longer than every distractor now have plausible, similar-length distractors and rotated answer letters. The meaning of each correct answer is unchanged. A second pass gave 16 more of them (and lengthened one distractor in 9 of the 28) more plausible distractors, so the correct option is no longer usually the longest. Their answer letters and correct options are unchanged, so 44 older items differ in total.
 - **Pattern and originality checks:** new select-all items vary how many options are correct (3 or 4) and which letters they use, new true/false items are not all False, and new match items never pair rows in order. A script compares every new item and concept note with the saved Learn unit text, and no 12-word run is copied.
 
+**Learn layer — 27 December 2026.** Each realm now has detailed lessons (`#/learn`) aligned to the official outlines fetched on 27 December 2026. The service worker cache name is `cloud-quest-v6`.
+
 **Publishing order:** `sw.js` serves cached files first. Its cache name is now `cloud-quest-v4`. Publish the new `js/` files (including `js/concepts.js`), `index.html`, and `css/styles.css` together with, or before, the new `sw.js`, and never publish the v4 `sw.js` on its own ahead of them.
 
 ## How to run it locally
@@ -102,6 +104,7 @@ If the site is served from a project subpath, do not move the files behind an ab
 ## What you can do in the app
 
 - On a first visit you get a short class picker (you can skip it). Every class is flavour only and walks the same encounters.
+- Open **Learn** to read detailed lessons for each realm, organised by the official outline, then practise the matching encounters.
 - Open the parchment quest map and tap a region to enter that realm, then work through encounters in any order.
 - Use **Continue where you left off** to resume.
 - After each answer, read the explanation and follow the Microsoft Learn module when one is linked.
@@ -121,6 +124,7 @@ Question text lives in Python sources under `_src/`:
 - `_src/concepts.py` (Codex study notes)
 - `_src/qhelp.py` (small helpers for the expansion files)
 - `_src/learn.py` (Microsoft Learn URLs)
+- `_src/outlines.py`, `_src/lessons_*.py` (Learn-layer lessons and official outlines)
 
 Regenerate the committed JavaScript with:
 
@@ -128,7 +132,7 @@ Regenerate the committed JavaScript with:
 python3 _src/build_data.py
 ```
 
-That script validates IDs, answers, and Learn URLs, then writes `js/encounters-*.js`, `js/concepts.js`, and `js/meta.js`. Those generated files are what GitHub Pages serves; there is no build step at publish time.
+That script validates IDs, answers, and Learn URLs, then writes `js/encounters-*.js`, `js/concepts.js`, `js/meta.js`, and `js/lessons.js`. Those generated files are what GitHub Pages serves; there is no build step at publish time. Run `python3 _src/check_learn.py` to confirm every outline objective has a lesson, every lesson cites an official source, and the official URLs still return HTTP 200.
 
 ## Accessibility and offline use
 

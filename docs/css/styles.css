@@ -885,3 +885,40 @@ h3 { font-size: 1.15rem; }
   .map-camp { top: 25%; }
   .map-camp-2 { top: 50%; }
 }
+
+/* Learn layer — 27 December 2026 */
+.learn .lede { max-width: 46rem; }
+.learn-search { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 1.2rem; }
+.learn-search input {
+  flex: 1 1 16rem;
+  min-height: 48px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--card-edge);
+  border-radius: 12px;
+  background: var(--card);
+}
+.learn-domain { margin: 1.4rem 0; }
+.learn-toc { padding-left: 1.2rem; }
+.learn-toc li { margin: 0.55rem 0; }
+.lesson-layout { display: grid; gap: 1.2rem; }
+@media (min-width: 900px) {
+  .lesson-layout { grid-template-columns: 14rem 1fr; align-items: start; }
+  .lesson-side { position: sticky; top: calc(var(--header-h) + 0.8rem); }
+}
+.lesson-side { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: 0.8rem; }
+.lesson-side a { display: block; margin: 0.25rem 0; }
+.lesson-body { max-width: 46rem; font-size: 1.08rem; line-height: 1.65; }
+.lesson-body h2 { margin-top: 1.3rem; }
+.lesson-terms dt { font-weight: 700; margin-top: 0.55rem; }
+.lesson-terms dd { margin: 0.15rem 0 0.4rem 0; color: var(--ink-soft); }
+.lesson-table { width: 100%; border-collapse: collapse; margin: 0.6rem 0 1rem; font-size: 0.98rem; }
+.lesson-table th, .lesson-table td { border: 1px solid var(--card-edge); padding: 0.45rem 0.55rem; text-align: left; vertical-align: top; }
+.lesson-table th { background: var(--gold-soft); }
+.lesson-diagram { margin: 1rem 0; padding: 0.6rem; background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; }
+.lesson-diagram svg { display: block; width: 100%; height: auto; }
+@media print {
+  .site-header, .site-footer, .learn-search, .lesson-side, .actions, .skip-link { display: none !important; }
+  body { background: #fff; color: #000; }
+  .lesson-page, .lesson-body { max-width: none; }
+  a { color: #000; text-decoration: none; }
+}
